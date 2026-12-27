@@ -530,7 +530,7 @@
     <script src="purify.min.js"></script>
     <script src="html2canvas.min.js"></script>
     <script src="jspdf.umd.min.js"></script>
-    <script src="browser.js"></script>
+    <script src="browser.js?v=3"></script>
   </head>
   <body>
     <div id="sky">
@@ -573,9 +573,10 @@
           /><button type="button" id="paste"></button>
         </div>
         <div style="font-size: 13px; line-height: 1.55; margin-top: 12px">
-          GitHub Pages · Для перевода нужен настольный Chrome с Translator API.
-          Если сайт блокирует чтение, выберите HTML до 5 МБ. Только встроенные
-          изображения и стили. PDF сохраняется как изображение.<br /><input
+          Для русского, английского и французского модели загружаются на
+          устройство (до 57 МБ). Другие языки зависят от браузера. Ссылку
+          получает Supabase. Локальный HTML до 5 МБ остаётся на устройстве. PDF
+          сохраняется как изображение.<br /><input
             type="file"
             id="localfile"
             accept=".html,.htm"
