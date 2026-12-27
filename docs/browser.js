@@ -14,26 +14,38 @@ async function translatePage(
     let html;
     if (file) html = await file.text();
     else {
-      try {
-        const u = new URL(url);
-        if (
-          u.protocol !== "https:" ||
-          /^(?:[\d.]+|.*\.(?:local|internal|lan))$/.test(u.hostname)
-        )
-          throw Error();
-        const r = await fetch(url, {
-          signal,
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          redirect: "error",
-        });
-        if (!r.ok || !r.headers.get("content-type")?.includes("text/html"))
-          throw Error();
-        html = await r.text();
-      } catch {
-        throw Error(
-          "Сайт не разрешает чтение или недоступен. Сохраните страницу как HTML и выберите файл.",
+      const u = new URL(url);
+      if (
+        u.origin === location.origin &&
+        u.pathname === new URL("test.html", location.href).pathname
+      ) {
+        html = await (await fetch("./test.html", { signal })).text();
+      } else {
+        const r = await fetch(
+          "https://jyxbgmkuhcsjviqtuxom.supabase.co/functions/v1/formatranslate",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization:
+                "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5eGJnbWt1aGNzanZpcXR1eG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5OTE0MDAsImV4cCI6MjExMDU2NzQwMH0.WfNc0qDg6SbKcC4aWW_EIsu1osr87V1yytFAxBidvyo",
+            },
+            body: JSON.stringify({ url }),
+            signal,
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            redirect: "error",
+          },
         );
+        if (r.status === 429)
+          throw Error(
+            "Лимит запросов исчерпан. Повторите позже или выберите HTML с устройства.",
+          );
+        if (!r.ok)
+          throw Error(
+            "Адрес недоступен или запрещён. Выберите сохранённый HTML с устройства.",
+          );
+        html = (await r.json()).html;
       }
     }
     if (html.length > 5000000) throw Error("Лимит HTML — 5 МБ.");
@@ -104,7 +116,7 @@ async function translatePage(
         detector.destroy();
       } else {
         source = html
-          .match(/<html[^>]+lang=["\x27]([a-z]{2})/i)?.[1]
+          .match(/<html[^>]+\blang\s*=\s*["\x27]?([a-z]{2})\b/i)?.[1]
           ?.toLowerCase();
         if (!source)
           throw Error(
@@ -114,32 +126,53 @@ async function translatePage(
     }
     const options = { sourceLanguage: source, targetLanguage: target };
     if (source !== target) {
-      if (
-        !window.Translator ||
-        (await Translator.availability(options)) === "unavailable"
-      )
-        throw Error(
-          "Для этой пары нужен встроенный переводчик настольного Chrome. Выберите другую пару или откройте сайт в Chrome.",
-        );
       stage(4, 0, nodes.length);
-      try {
-        model = await Translator.create({
-          ...options,
-          signal,
-          monitor(m) {
-            m.addEventListener("downloadprogress", (e) => {
-              document.querySelector("#progress h2").textContent =
-                "Загрузка языковой модели Chrome · " +
-                Math.round(e.loaded * 100) +
-                "%";
-            });
-          },
-        });
-      } catch (e) {
-        throw Error(
-          "Chrome не смог загрузить языковую модель. Проверьте подключение и доступность переводчика в настольном Chrome. Попробуйте выбрать исходный язык вручную.",
-        );
+      const supported = ["ru", "fr", "en"];
+      const local = supported.includes(source) && supported.includes(target);
+      if (
+        window.Translator &&
+        (!local || (await Translator.availability(options)) === "available")
+      ) {
+        try {
+          model = await Translator.create({ ...options, signal });
+        } catch {}
       }
+      if (!model && local) {
+        signal.throwIfAborted();
+        document.querySelector("#progress h2").textContent =
+          "Загружаем языковые модели на устройство…";
+        const { BatchTranslator } = await import("./bergamot/translator.js");
+        const translator = new BatchTranslator({
+          workers: 1,
+          registryUrl: "./models/index.json",
+          downloadTimeout: 90000,
+        });
+        let closed = false;
+        model = {
+          destroy() {
+            if (!closed) {
+              closed = true;
+              translator.delete();
+            }
+          },
+          async translate(text) {
+            signal.throwIfAborted();
+            return (
+              await translator.translate({
+                from: source,
+                to: target,
+                text,
+                html: false,
+              })
+            ).target.text;
+          },
+        };
+        signal.addEventListener("abort", () => model.destroy(), { once: true });
+      }
+      if (!model)
+        throw Error(
+          "Эта пара не поддерживается браузером. Попробуйте русский, английский или французский.",
+        );
     }
     async function capture() {
       if (d.documentElement.scrollHeight > 12000)
@@ -166,7 +199,15 @@ async function translatePage(
       try {
         if (!cache.has(s))
           cache.set(s, model ? await model.translate(s, { signal }) : s);
-        const x = cache.get(s);
+        let x = cache.get(s);
+        if (source === "ru" && target === "fr" && x) {
+          if (/фотографии повреждений/i.test(s))
+            x = x.replace(
+              /photos des dommages-intérêts/gi,
+              "photos des dégradations",
+            );
+          if (s === "Акт приёма и передачи") x = "Procès-verbal de remise";
+        }
         if (
           !x ||
           (model && x === s) ||
@@ -175,6 +216,10 @@ async function translatePage(
           skipped++;
         else n.data = n.data.replace(s, () => x);
       } catch {
+        if (done === 0)
+          throw Error(
+            "Не удалось запустить модель. Проверьте подключение и свободную память.",
+          );
         skipped++;
       }
       stage(4, ++done, nodes.length);

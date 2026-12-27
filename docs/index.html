@@ -530,7 +530,7 @@
     <script src="purify.min.js"></script>
     <script src="html2canvas.min.js"></script>
     <script src="jspdf.umd.min.js"></script>
-    <script src="browser.js"></script>
+    <script src="browser.js?v=4"></script>
   </head>
   <body>
     <div id="sky">
@@ -573,9 +573,10 @@
           /><button type="button" id="paste"></button>
         </div>
         <div style="font-size: 13px; line-height: 1.55; margin-top: 12px">
-          GitHub Pages · Для перевода нужен настольный Chrome с Translator API.
-          Если сайт блокирует чтение, выберите HTML до 5 МБ. Только встроенные
-          изображения и стили. PDF сохраняется как изображение.<br /><input
+          Для русского, английского и французского модели загружаются на
+          устройство (до 57 МБ). Другие языки зависят от браузера. Ссылку
+          получает Supabase. Локальный HTML до 5 МБ остаётся на устройстве. PDF
+          сохраняется как изображение.<br /><input
             type="file"
             id="localfile"
             accept=".html,.htm"
@@ -696,10 +697,11 @@
         fr: "Traduisez des sites|en gardant leur mise en page|Collez le lien, choisissez la langue et obtenez votre PDF|Historique|Collez le lien du site|Coller|Langue source|Langue cible|Version du site|Format PDF|Ordinateur|Mobile|Page longue|Pages A4|A4 paysage|Traduire|Historique conservé sur cet appareil uniquement|Détection auto|Rechercher une langue|Thème|Système|Clair|Sombre|Annuler|Original|Traduction|Comparer|Télécharger le PDF|Partager|Copier le texte|Réessayer|Changer la langue|Autre page|Blocs traités|Ignorés|Effacer l’historique|Historique vide|Collez le lien manuellement|Échec de l’opération|Copié|Vérification du lien|Chargement de la page|Chargement des images|Analyse de la structure|Traduction du texte|Restauration du style|Vérification du résultat|Création du PDF|Terminé|Inverser|Document non enregistré|Télécharger le HTML statique|Saisissez un lien HTTP ou HTTPS public",
         hy: "Կայքերի թարգմանություն|դիզայնի պահպանմամբ|Տեղադրեք հղումը, ընտրեք լեզուն և ստացեք PDF|Պատմություն|Տեղադրեք կայքի հղումը|Տեղադրել|Սկզբնական լեզու|Թարգմանության լեզու|Կայքի տարբերակ|PDF ձևաչափ|Համակարգիչ|Բջջային|Երկար էջ|A4 էջեր|Հորիզոնական A4|Թարգմանել|Պատմությունը պահվում է միայն այս սարքում|Ավտոմատ|Որոնել լեզուն|Թեմա|Համակարգի|Բաց|Մուգ|Չեղարկել|Բնօրինակ|Թարգմանություն|Համեմատել|Ներբեռնել PDF|Կիսվել|Պատճենել տեքստը|Կրկնել|Փոխել լեզուն|Այլ էջ|Մշակված հատվածներ|Բաց թողնված|Մաքրել պատմությունը|Պատմությունը դատարկ է|Տեղադրեք հղումը ձեռքով|Գործողությունը ձախողվեց|Պատճենված է|Ստուգում ենք հղումը|Բեռնում ենք էջը|Բեռնում ենք նկարները|Վերլուծում ենք կառուցվածքը|Թարգմանում ենք տեքստը|Վերականգնում ենք դիզայնը|Ստուգում ենք արդյունքը|Ստեղծում ենք PDF|Պատրաստ է|Փոխանակել լեզուները|Փաստաթուղթը չի պահպանվել|HTML|Մուտքագրեք հանրային HTTP կամ HTTPS հղում",
       };
-      const langs =
-        "ru fr en hy de it es pt ka zh ja ko ar pl nl af am ast az ba be bg bn br bs ca ceb cs cy da el et fa ff fi fy ga gd gl gu ha he hi hr ht hu id ig ilo is jv kk km kn lb lg ln lo lt lv mg mk ml mn mr ms my ne no ns oc or pa ps ro sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zu".split(
-          " ",
-        );
+      const langs = !window.Translator
+        ? ["ru", "fr", "en"]
+        : "ru fr en hy de it es pt ka zh ja ko ar pl nl af am ast az ba be bg bn br bs ca ceb cs cy da el et fa ff fi fy ga gd gl gu ha he hi hr ht hu id ig ilo is jv kk km kn lb lg ln lo lt lv mg mk ml mn mr ms my ne no ns oc or pa ps ro sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zu".split(
+            " ",
+          );
       const fmt = ["long", "a4", "landscape"],
         themes = ["system", "light", "dark"],
         loc = { ru: "Русский", en: "English", fr: "Français", hy: "Հայերեն" },
