@@ -1,3 +1,56 @@
+async function openModel(source, target, signal) {
+  let model;
+  const options = { sourceLanguage: source, targetLanguage: target };
+  if (source !== target) {
+    const supported = ["ru", "fr", "en"];
+    const local = supported.includes(source) && supported.includes(target);
+    if (
+      window.Translator &&
+      (!local || (await Translator.availability(options)) === "available")
+    ) {
+      try {
+        model = await Translator.create({ ...options, signal });
+      } catch {}
+    }
+    if (!model && local) {
+      signal.throwIfAborted();
+      document.querySelector("#progress h2").textContent =
+        "Загружаем языковые модели на устройство…";
+      const { BatchTranslator } = await import("./bergamot/translator.js");
+      const translator = new BatchTranslator({
+        workers: 1,
+        registryUrl: "./models/index.json",
+        downloadTimeout: 90000,
+      });
+      let closed = false;
+      model = {
+        destroy() {
+          if (!closed) {
+            closed = true;
+            translator.delete();
+          }
+        },
+        async translate(text) {
+          signal.throwIfAborted();
+          return (
+            await translator.translate({
+              from: source,
+              to: target,
+              text,
+              html: false,
+            })
+          ).target.text;
+        },
+      };
+      signal.addEventListener("abort", () => model.destroy(), { once: true });
+    }
+    if (!model)
+      throw Error(
+        "Эта пара не поддерживается браузером. Попробуйте русский, английский или французский.",
+      );
+  }
+  return model;
+}
 async function translatePage(
   { url, source, target, format, mobile },
   file,
@@ -8,6 +61,11 @@ async function translatePage(
     signal.throwIfAborted();
     update({ stage, done, total });
   };
+  if (file && (/\.pdf$/i.test(file.name) || file.type === "application/pdf")) {
+    if (file.size > 15 * 1024 * 1024) throw Error("PDF превышает 15 МБ.");
+    const { processPdf } = await import("./pdf/process.js");
+    return processPdf(file, source, target, signal, stage, openModel);
+  }
   let frame, model;
   try {
     stage(1);
@@ -124,56 +182,8 @@ async function translatePage(
           );
       }
     }
-    const options = { sourceLanguage: source, targetLanguage: target };
-    if (source !== target) {
-      stage(4, 0, nodes.length);
-      const supported = ["ru", "fr", "en"];
-      const local = supported.includes(source) && supported.includes(target);
-      if (
-        window.Translator &&
-        (!local || (await Translator.availability(options)) === "available")
-      ) {
-        try {
-          model = await Translator.create({ ...options, signal });
-        } catch {}
-      }
-      if (!model && local) {
-        signal.throwIfAborted();
-        document.querySelector("#progress h2").textContent =
-          "Загружаем языковые модели на устройство…";
-        const { BatchTranslator } = await import("./bergamot/translator.js");
-        const translator = new BatchTranslator({
-          workers: 1,
-          registryUrl: "./models/index.json",
-          downloadTimeout: 90000,
-        });
-        let closed = false;
-        model = {
-          destroy() {
-            if (!closed) {
-              closed = true;
-              translator.delete();
-            }
-          },
-          async translate(text) {
-            signal.throwIfAborted();
-            return (
-              await translator.translate({
-                from: source,
-                to: target,
-                text,
-                html: false,
-              })
-            ).target.text;
-          },
-        };
-        signal.addEventListener("abort", () => model.destroy(), { once: true });
-      }
-      if (!model)
-        throw Error(
-          "Эта пара не поддерживается браузером. Попробуйте русский, английский или французский.",
-        );
-    }
+    stage(4, 0, nodes.length);
+    model = await openModel(source, target, signal);
     async function capture() {
       if (d.documentElement.scrollHeight > 12000)
         throw Error("Страница слишком длинная.");

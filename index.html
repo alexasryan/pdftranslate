@@ -530,7 +530,7 @@
     <script src="purify.min.js"></script>
     <script src="html2canvas.min.js"></script>
     <script src="jspdf.umd.min.js"></script>
-    <script src="browser.js?v=4"></script>
+    <script src="browser.js?v=5"></script>
   </head>
   <body>
     <div id="sky">
@@ -573,18 +573,40 @@
           /><button type="button" id="paste"></button>
         </div>
         <div style="font-size: 13px; line-height: 1.55; margin-top: 12px">
-          Для русского, английского и французского модели загружаются на
-          устройство (до 57 МБ). Другие языки зависят от браузера. Ссылку
-          получает Supabase. Локальный HTML до 5 МБ остаётся на устройстве. PDF
-          сохраняется как изображение.<br /><input
+          <input
+            hidden
             type="file"
             id="localfile"
-            accept=".html,.htm"
-            style="max-width: 100%; margin: 8px 0"
-          /><br /><a href="test.html" target="_blank"
-            >Пустое поле — перевод тестовой статьи</a
+            accept=".pdf,application/pdf,.html,.htm,text/html"
+          />
+          <button
+            type="button"
+            class="box"
+            id="attach"
+            style="
+              width: 100%;
+              border: 1px dashed #829cf8;
+              justify-content: center;
+              overflow-wrap: anywhere;
+              white-space: normal;
+              height: auto;
+              min-height: 48px;
+              padding: 10px;
+            "
           >
-          · <a href="example.pdf">Пример PDF</a>
+            ＋ Прикрепить PDF или HTML
+          </button>
+          <div id="filehint" style="margin-top: 7px"></div>
+          <details style="margin-top: 6px">
+            <summary style="cursor: pointer">Как это работает</summary>
+            Файлы остаются на устройстве. PDF с текстом до 15 МБ и 15 страниц,
+            HTML до 5 МБ. Сканы без текста не поддерживаются. Для русского,
+            английского и французского модели загружаются на устройство (до 57
+            МБ). Ссылку получает Supabase. PDF сайта сохраняется как
+            изображение. Пустое поле запускает
+            <a href="test.html" target="_blank">тестовую статью</a>.
+            <a href="example.pdf">Пример PDF</a>
+          </details>
         </div>
         <div class="twins">
           <div>
@@ -742,6 +764,7 @@
         $("h1").innerHTML = t[0] + " <span>" + t[1] + "</span>";
         $("#intro p").textContent = t[2];
         id("url").placeholder = t[4];
+        fileState();
         id("url").ariaLabel = t[4];
         document
           .querySelectorAll("label")
@@ -949,9 +972,15 @@
       function summary() {
         $("#result h2").textContent = current.title;
         $("#result p").textContent = t[33] + " · " + current.total;
-        id("warning").textContent = current.skipped
-          ? t[34] + " · " + current.skipped
-          : "";
+        id("warning").textContent = [
+          current.skipped ? t[34] + " · " + current.skipped : "",
+          current.blank
+            ? "Страниц без доступного текста: " + current.blank
+            : "",
+          current.compact ? "Проверьте сжатые блоки: " + current.compact : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
         id("copy").hidden = !current.text;
         id("html").hidden = !current.text;
       }
@@ -1051,7 +1080,9 @@
         }
       });
       function reset() {
-        const { url, ...prefs } = current.args;
+        const { url, fileName, ...prefs } = current.args;
+        if (!fileName || fileName !== id("localfile").files[0]?.name)
+          id("localfile").value = "";
         Object.assign(state, prefs);
         current = null;
         id("url").value = url;
@@ -1060,6 +1091,10 @@
       }
       click("retry", () => {
         reset();
+        if (!id("url").value && !id("localfile").files.length) {
+          id("localfile").click();
+          return;
+        }
         id("form").requestSubmit();
       });
       click("change", () => {
@@ -1068,12 +1103,40 @@
       });
       click("new", () => {
         id("localfile").value = "";
+        fileState();
         reset();
         id("url").value = "";
         id("url").focus();
       });
-      id("url").addEventListener("input", () => (id("localfile").value = ""));
+      function fileState() {
+        const f = id("localfile").files[0],
+          pdf = f && (/\.pdf$/i.test(f.name) || f.type === "application/pdf");
+        id("attach").textContent = f
+          ? "×  " + f.name
+          : {
+              ru: "＋ Прикрепить PDF или HTML",
+              en: "＋ Attach PDF or HTML",
+              fr: "＋ Joindre un PDF ou HTML",
+              hy: "＋ Կցել PDF կամ HTML",
+            }[state.locale];
+        id("settings").hidden = !!pdf;
+        id("filehint").textContent = pdf
+          ? "Сохраним размеры и число страниц PDF. Нужен выделяемый текст."
+          : "";
+      }
+      click("attach", () => {
+        if (id("localfile").files.length) {
+          id("localfile").value = "";
+          fileState();
+        } else id("localfile").click();
+      });
+      fileState();
+      id("url").addEventListener("input", () => {
+        id("localfile").value = "";
+        fileState();
+      });
       id("localfile").onchange = () => {
+        fileState();
         id("url").value = "";
       };
       id("form").onsubmit = async (e) => {
@@ -1119,7 +1182,10 @@
             update,
             ac.signal,
           );
-          if (id("localfile").files.length) args.url = "";
+          if (id("localfile").files.length) {
+            args.url = "";
+            args.fileName = id("localfile").files[0].name;
+          }
           const data = { ...row, args, at: Date.now() };
           show(data);
           try {
