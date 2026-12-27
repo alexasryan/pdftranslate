@@ -1,1 +1,1143 @@
-<meta charset=utf-8><title>FormaTranslate</title><h1>FormaTranslate</h1><a href="example.pdf">Пример перевода с русского на французский · PDF</a>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>FormaTranslate</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #13192d;
+        --sub: #626b82;
+        --line: #dfe3ef;
+        --page: #f9faff;
+        --card: #ffffffed;
+        --field: #fff;
+        --hover: #f1f4fb;
+        --accent: #4855eb;
+        --wash: #edf1ff;
+        --fade: 1;
+        color-scheme: light;
+      }
+      .dark {
+        --ink: #f7f7ff;
+        --sub: #abb3ca;
+        --line: #3a4156;
+        --page: #11121b;
+        --card: #1c1e2bf5;
+        --field: #242736;
+        --hover: #313448;
+        --accent: #aab5ff;
+        --wash: #373c67;
+        --fade: 0.23;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          500 15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        min-height: 100vh;
+      }
+      #sky {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background:
+          radial-gradient(ellipse at 9% 44%, #dceaff, transparent 46%),
+          radial-gradient(ellipse at 95% 51%, #e9dfff, transparent 45%),
+          linear-gradient(170deg, #fff, #f8faff);
+        opacity: var(--fade);
+        overflow: hidden;
+      }
+      #sky svg {
+        width: 100%;
+        height: 100%;
+      }
+      header,
+      .row,
+      button,
+      .box,
+      .brand,
+      .paste,
+      .twins {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        height: 82px;
+        padding: 0 5%;
+        gap: 12px;
+      }
+      .brand {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.9px;
+        gap: 10px;
+        margin-right: auto;
+      }
+      .brand img {
+        width: 37px;
+      }
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+        border: 0;
+        background: none;
+        min-width: 0;
+      }
+      button {
+        justify-content: center;
+        cursor: pointer;
+        gap: 8px;
+        transition:
+          background 0.16s,
+          box-shadow 0.16s,
+          transform 0.16s;
+        padding: 10px 12px;
+        border-radius: 11px;
+        line-height: 1.28;
+      }
+      button:hover {
+        background: var(--hover);
+      }
+      button:active {
+        transform: scale(0.985);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      .box:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        flex: none;
+      }
+      header button {
+        font-size: 14px;
+        font-weight: 550;
+      }
+      #history {
+        border-right: 1px solid var(--line);
+        border-radius: 8px 0 0 8px;
+        padding-right: 24px;
+      }
+      #theme {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 50%;
+        padding: 10px;
+      }
+      main {
+        width: min(738px, 92%);
+        margin: clamp(34px, 6vh, 90px) auto;
+        text-align: center;
+      }
+      h1 {
+        font-size: clamp(34px, 4.55vw, 62px);
+        line-height: 1.07;
+        font-weight: 680;
+        letter-spacing: -0.052em;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 span {
+        display: block;
+        color: var(--accent);
+        background: linear-gradient(110deg, #2773fe, #6247f8 65%, #8d4aee);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        padding-bottom: 5px;
+      }
+      .dark h1 span {
+        background-image: linear-gradient(100deg, #67b2ff, #bc88ff);
+      }
+      #intro p {
+        font-size: 18px;
+        letter-spacing: -0.3px;
+        color: var(--sub);
+        margin: 13px 0 34px;
+        text-wrap: balance;
+      }
+      .card,
+      dialog {
+        background: var(--card);
+        backdrop-filter: blur(18px);
+        border: 1px solid color-mix(in srgb, var(--line), transparent 30%);
+        box-shadow:
+          0 20px 60px #25307710,
+          0 4px 12px #31337d06;
+        border-radius: 26px;
+        padding: 30px;
+        text-align: left;
+        color: var(--ink);
+      }
+      .box {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--field);
+        height: 52px;
+        padding: 0 16px;
+        gap: 11px;
+        width: 100%;
+        text-align: left;
+      }
+      .paste {
+        height: 64px;
+        border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+        box-shadow: 0 0 0 4px #667aff0b;
+        padding-right: 10px;
+        color: var(--sub);
+      }
+      input {
+        width: 100%;
+        padding: 6px 0;
+        font-size: 16px;
+        color: var(--ink);
+      }
+      input::placeholder {
+        color: var(--sub);
+        opacity: 0.8;
+      }
+      .paste input:focus {
+        outline: none;
+      }
+      #paste {
+        flex: none;
+        color: var(--accent);
+        background: var(--wash);
+        font-size: 14px;
+        font-weight: 550;
+      }
+      .twins {
+        gap: 18px;
+        position: relative;
+        align-items: end;
+        margin: 22px 0;
+      }
+      .twins > div {
+        flex: 1;
+        min-width: 0;
+      }
+      label {
+        display: block;
+        margin: 0 0 8px 2px;
+        color: var(--sub);
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .box > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .box > svg:last-child {
+        margin-left: auto;
+        width: 16px;
+        color: var(--sub);
+      }
+      .flag {
+        font-size: 21px;
+        line-height: 1.3;
+      }
+      #swap {
+        height: 36px;
+        width: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        margin: 0 -7px 8px;
+        color: var(--sub);
+      }
+      #swap:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .segment {
+        border: 1px solid var(--line);
+        background: var(--hover);
+        display: flex;
+        padding: 4px;
+        border-radius: 14px;
+        height: 52px;
+      }
+      .segment button {
+        flex: 1;
+        color: var(--sub);
+        font-size: 14px;
+        padding: 6px;
+        gap: 6px;
+      }
+      .segment .active,
+      .active {
+        color: var(--accent);
+        background: var(--field);
+        box-shadow: 0 1px 5px #30356221;
+      }
+      .primary {
+        color: white;
+        background: linear-gradient(107deg, #2771fc, #514df7 60%, #7341f3);
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.25px;
+        height: 56px;
+        width: 100%;
+        border-radius: 14px;
+        box-shadow: 0 6px 16px #4558f92b;
+        margin-top: 27px;
+        gap: 11px;
+      }
+      .primary:hover {
+        background: linear-gradient(107deg, #195cef, #6233ed);
+        box-shadow: 0 6px 22px #4558f958;
+      }
+      .primary svg,
+      .paste > svg {
+        width: 22px;
+        height: 22px;
+      }
+      #privacy {
+        justify-content: center;
+        gap: 8px;
+        color: var(--sub);
+        font-size: 13px;
+        margin: 21px auto;
+      }
+      #privacy svg {
+        width: 15px;
+      }
+      dialog {
+        max-width: min(440px, 94%);
+        width: 100%;
+        padding: 20px;
+        max-height: 80dvh;
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: #12173155;
+        backdrop-filter: blur(3px);
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 auto 0 0;
+        overflow-wrap: anywhere;
+      }
+      #list {
+        margin-top: 12px;
+      }
+      #list button {
+        width: 100%;
+        justify-content: start;
+        padding: 13px;
+        overflow-wrap: anywhere;
+        text-align: left;
+      }
+      #search {
+        margin: 12px 0 0;
+      }
+      #error,
+      #warning {
+        color: #c14a36;
+        overflow-wrap: anywhere;
+      }
+      .dark #error,
+      .dark #warning {
+        color: #ffbda9;
+      }
+      #result .row,
+      #progress .row {
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      #progress {
+        text-align: center;
+      }
+      progress {
+        accent-color: var(--accent);
+        width: 100%;
+        margin: 16px auto;
+      }
+      #cancel {
+        margin: auto;
+      }
+      main.wide {
+        width: min(1200px, 96%);
+      }
+      #viewer {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      #viewer div {
+        flex: 1;
+        overflow: auto;
+        height: 65vh;
+        background: var(--hover);
+        border-radius: 10px;
+      }
+      #viewer img {
+        display: block;
+        width: 100%;
+      }
+      #actions {
+        margin-top: 16px;
+      }
+      #actions button {
+        font-size: 14px;
+        background: var(--hover);
+      }
+      #result p {
+        margin: 8px 0;
+        color: var(--sub);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 700px) {
+        header {
+          gap: 3px;
+          height: 65px;
+          padding: 0 4%;
+        }
+        .brand {
+          font-size: 18px;
+          gap: 6px;
+        }
+        .brand img {
+          width: 31px;
+        }
+        header button,
+        #history,
+        #theme {
+          padding: 8px;
+          border: none;
+          background: none;
+        }
+        #locale svg {
+          display: none;
+        }
+        #history span,
+        #paste span,
+        #compare {
+          display: none;
+        }
+        main {
+          margin: 32px auto;
+        }
+        h1 {
+          font-size: clamp(24px, 6.91vw, 40px);
+          letter-spacing: -0.045em;
+        }
+        #intro p {
+          font-size: 15px;
+          margin: 10px auto 24px;
+          max-width: 320px;
+        }
+        .card {
+          padding: 18px;
+          border-radius: 20px;
+        }
+        .twins {
+          margin: 16px 0;
+          gap: 10px;
+        }
+        .box {
+          padding: 0 10px;
+          gap: 6px;
+          font-size: 14px;
+          height: 48px;
+        }
+        .flag {
+          font-size: 18px;
+        }
+        .paste {
+          height: 56px;
+          padding-right: 7px;
+          gap: 8px;
+        }
+        .paste > svg {
+          width: 18px;
+        }
+        #paste {
+          padding: 9px;
+        }
+        #swap {
+          width: 28px;
+          height: 28px;
+          margin: 0 -6px 10px;
+          padding: 0;
+        }
+        #swap svg {
+          width: 16px;
+        }
+        label {
+          font-size: 12px;
+          margin: 0 0 6px;
+        }
+        #settings {
+          display: block;
+        }
+        #settings > div + div {
+          margin-top: 16px;
+        }
+        .segment {
+          height: 48px;
+        }
+        .primary {
+          height: 52px;
+          margin-top: 20px;
+        }
+        #privacy {
+          font-size: 12px;
+          margin-top: 15px;
+        }
+        #result button {
+          padding: 8px;
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 480px) {
+        #source .flag,
+        #source svg:first-child,
+        #target .flag {
+          display: none;
+        }
+        #source,
+        #target {
+          gap: 2px;
+          padding: 0 7px;
+          font-size: 13px;
+        }
+      }
+    </style>
+    <script src="purify.min.js"></script>
+    <script src="html2canvas.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+    <script src="browser.js"></script>
+  </head>
+  <body>
+    <div id="sky">
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="wave">
+            <stop stop-color="#689cff" />
+            <stop offset=".5" stop-color="#fff" />
+            <stop offset="1" stop-color="#ab78ff" />
+          </linearGradient>
+        </defs>
+        <g stroke="url(#wave)" opacity=".29" stroke-width=".85" id="lines"></g>
+      </svg>
+    </div>
+    <header>
+      <div class="brand"><img alt="" src="./icon.svg" />FormaTranslate</div>
+      <button id="history"></button><button id="locale"></button
+      ><button id="theme"></button>
+    </header>
+    <main>
+      <section id="intro">
+        <h1></h1>
+        <p></p>
+      </section>
+      <form class="card" id="form">
+        <div class="box paste">
+          <input
+            id="url"
+            maxlength="2000"
+            type="text"
+            inputmode="url"
+            autocapitalize="off"
+            autocomplete="url"
+            spellcheck="false"
+          /><button type="button" id="paste"></button>
+        </div>
+        <div style="font-size: 13px; line-height: 1.55; margin-top: 12px">
+          GitHub Pages · Для перевода нужен настольный Chrome с Translator API.
+          Если сайт блокирует чтение, выберите HTML до 5 МБ. Только встроенные
+          изображения и стили. PDF сохраняется как изображение.<br /><input
+            type="file"
+            id="localfile"
+            accept=".html,.htm"
+            style="max-width: 100%; margin: 8px 0"
+          /><br /><a href="test.html" target="_blank"
+            >Пустое поле — перевод тестовой статьи</a
+          >
+          · <a href="example.pdf">Пример PDF</a>
+        </div>
+        <div class="twins">
+          <div>
+            <label for="source"></label
+            ><button class="box" type="button" id="source"></button>
+          </div>
+          <button type="button" id="swap"></button>
+          <div>
+            <label for="target"></label
+            ><button class="box" type="button" id="target"></button>
+          </div>
+        </div>
+        <div class="twins" id="settings">
+          <div>
+            <label for="desktop"></label>
+            <div class="segment">
+              <button type="button" id="desktop"></button
+              ><button type="button" id="mobile"></button>
+            </div>
+          </div>
+          <div>
+            <label for="format"></label
+            ><button class="box" id="format" type="button"></button>
+          </div>
+        </div>
+        <div id="error" role="alert"></div>
+        <button class="primary" id="submit"></button>
+      </form>
+      <section class="card" id="progress" hidden aria-live="polite">
+        <h2></h2>
+        <progress></progress><button id="cancel"></button>
+      </section>
+      <section class="card" id="result" hidden>
+        <h2></h2>
+        <p></p>
+        <div id="warning"></div>
+        <div class="row">
+          <button id="original"></button><button id="translated"></button
+          ><button id="compare"></button><button id="minus">−</button
+          ><button id="zoom"></button><button id="plus">+</button>
+        </div>
+        <div id="viewer">
+          <div><img alt="" /></div>
+          <div><img alt="" /></div>
+        </div>
+        <button class="primary" id="download"></button>
+        <div class="row" id="actions">
+          <button id="share"></button><button id="copy"></button
+          ><button id="html">HTML</button><button id="retry"></button
+          ><button id="change"></button><button id="new"></button>
+        </div>
+        <div id="notice" role="status"></div>
+      </section>
+      <div class="row" id="privacy"></div>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2></h2>
+        <button id="close">✕</button>
+      </div>
+      <input hidden id="search" class="box" type="search" />
+      <div id="list"></div>
+    </dialog>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        id = (s) => $("#" + s),
+        click = (s, f) => (id(s).onclick = f);
+      id("lines").innerHTML = Array.from(
+        { length: 28 },
+        (_, i) =>
+          '<path d="M-20 ' +
+          (365 + i * 9) +
+          "C220 " +
+          (305 + i * 16) +
+          " 280 " +
+          (850 - i * 4) +
+          " 720 580 S1210 " +
+          (200 + i * 17) +
+          " 1460 " +
+          (330 + i * 10) +
+          '"/>',
+      ).join("");
+      const paths = {
+        history: "M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l3 2",
+        globe:
+          "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+        moon: "M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z",
+        sun: "M7 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+        down: "M6 9l6 6 6-6",
+        paste:
+          "M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9Z",
+        link: "M10 13a5 5 0 0 1 0-7l3-3a5 5 0 1 1 7 7l-2 2M14 11a5 5 0 0 1 0 7l-3 3a5 5 0 1 1-7-7l2-2",
+        desktop: "M3 3h18v13H3ZM12 16v5m-5 0h10",
+        mobile: "M7 2h10q1 0 1 1v18q0 1-1 1H7q-1 0-1-1V3q0-1 1-1M11 18h2",
+        file: "M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6m-6 4h6",
+        swap: "M3 8h17l-4-4M21 16H4l4 4",
+        spark:
+          "M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6",
+        lock: "M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+        download: "M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5",
+      };
+      const ico = (n) =>
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        paths[n] +
+        '"/></svg>';
+      $(".paste").insertAdjacentHTML("afterbegin", ico("link"));
+      const dict = {
+        ru: "Перевод сайтов|с сохранением дизайна|Вставьте ссылку, выберите язык и получите готовый PDF|История|Вставьте ссылку на сайт|Вставить|Исходный язык|Язык перевода|Версия сайта|Формат PDF|Компьютерная|Мобильная|Длинная страница|Страницы A4|Альбомная A4|Перевести|История хранится только на этом устройстве|Автоопределение|Поиск языка|Тема|Системная|Светлая|Тёмная|Отменить|Оригинал|Перевод|Рядом|Скачать PDF|Поделиться|Копировать текст|Повторить перевод|Изменить язык|Другая страница|Обработано блоков|Пропущено|Очистить историю|История пуста|Вставьте ссылку вручную|Не удалось завершить операцию|Скопировано|Проверяем ссылку|Загружаем страницу|Загружаем изображения|Анализируем структуру|Переводим текст|Восстанавливаем оформление|Проверяем результат|Формируем PDF|Готово|Поменять языки|Документ не сохранён в истории|Скачать статический HTML|Введите публичную ссылку HTTP или HTTPS",
+        en: "Translate websites|and keep their design|Paste a link, choose a language and get a PDF|History|Paste a website link|Paste|Source language|Target language|Site version|PDF format|Desktop|Mobile|Long page|A4 pages|Landscape A4|Translate|History stays on this device|Auto-detect|Search languages|Theme|System|Light|Dark|Cancel|Original|Translation|Side by side|Download PDF|Share|Copy text|Retry|Change language|Another page|Blocks processed|Skipped|Clear history|History is empty|Paste the link manually|Operation failed|Copied|Checking link|Loading page|Loading images|Analyzing structure|Translating text|Restoring design|Checking result|Creating PDF|Done|Swap languages|Document was not saved in history|Save static HTML|Enter a public HTTP or HTTPS link",
+        fr: "Traduisez des sites|en gardant leur mise en page|Collez le lien, choisissez la langue et obtenez votre PDF|Historique|Collez le lien du site|Coller|Langue source|Langue cible|Version du site|Format PDF|Ordinateur|Mobile|Page longue|Pages A4|A4 paysage|Traduire|Historique conservé sur cet appareil uniquement|Détection auto|Rechercher une langue|Thème|Système|Clair|Sombre|Annuler|Original|Traduction|Comparer|Télécharger le PDF|Partager|Copier le texte|Réessayer|Changer la langue|Autre page|Blocs traités|Ignorés|Effacer l’historique|Historique vide|Collez le lien manuellement|Échec de l’opération|Copié|Vérification du lien|Chargement de la page|Chargement des images|Analyse de la structure|Traduction du texte|Restauration du style|Vérification du résultat|Création du PDF|Terminé|Inverser|Document non enregistré|Télécharger le HTML statique|Saisissez un lien HTTP ou HTTPS public",
+        hy: "Կայքերի թարգմանություն|դիզայնի պահպանմամբ|Տեղադրեք հղումը, ընտրեք լեզուն և ստացեք PDF|Պատմություն|Տեղադրեք կայքի հղումը|Տեղադրել|Սկզբնական լեզու|Թարգմանության լեզու|Կայքի տարբերակ|PDF ձևաչափ|Համակարգիչ|Բջջային|Երկար էջ|A4 էջեր|Հորիզոնական A4|Թարգմանել|Պատմությունը պահվում է միայն այս սարքում|Ավտոմատ|Որոնել լեզուն|Թեմա|Համակարգի|Բաց|Մուգ|Չեղարկել|Բնօրինակ|Թարգմանություն|Համեմատել|Ներբեռնել PDF|Կիսվել|Պատճենել տեքստը|Կրկնել|Փոխել լեզուն|Այլ էջ|Մշակված հատվածներ|Բաց թողնված|Մաքրել պատմությունը|Պատմությունը դատարկ է|Տեղադրեք հղումը ձեռքով|Գործողությունը ձախողվեց|Պատճենված է|Ստուգում ենք հղումը|Բեռնում ենք էջը|Բեռնում ենք նկարները|Վերլուծում ենք կառուցվածքը|Թարգմանում ենք տեքստը|Վերականգնում ենք դիզայնը|Ստուգում ենք արդյունքը|Ստեղծում ենք PDF|Պատրաստ է|Փոխանակել լեզուները|Փաստաթուղթը չի պահպանվել|HTML|Մուտքագրեք հանրային HTTP կամ HTTPS հղում",
+      };
+      const langs =
+        "ru fr en hy de it es pt ka zh ja ko ar pl nl af am ast az ba be bg bn br bs ca ceb cs cy da el et fa ff fi fy ga gd gl gu ha he hi hr ht hu id ig ilo is jv kk km kn lb lg ln lo lt lv mg mk ml mn mr ms my ne no ns oc or pa ps ro sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zu".split(
+          " ",
+        );
+      const fmt = ["long", "a4", "landscape"],
+        themes = ["system", "light", "dark"],
+        loc = { ru: "Русский", en: "English", fr: "Français", hy: "Հայերեն" },
+        media = matchMedia("(prefers-color-scheme: dark)");
+      let state = {
+          locale: "ru",
+          theme: "system",
+          target: "fr",
+          source: "auto",
+          mobile: false,
+          format: "long",
+        },
+        t,
+        nameOf,
+        current,
+        scale,
+        mode = "translated";
+      try {
+        Object.assign(state, JSON.parse(localStorage.forma));
+      } catch {}
+      function render() {
+        try {
+          localStorage.forma = JSON.stringify(state);
+        } catch {}
+        const l = state.locale;
+        t = dict[l].split("|");
+        document.documentElement.lang = l;
+        const dark =
+          state.theme === "dark" || (state.theme === "system" && media.matches);
+        document.documentElement.classList.toggle("dark", dark);
+        const names = new Intl.DisplayNames(l, { type: "language" });
+        nameOf = (x) =>
+          x === "auto"
+            ? t[17]
+            : (names.of(x === "ns" ? "nso" : x) || x).replace(/^./, (c) =>
+                c.toUpperCase(),
+              );
+        $("h1").innerHTML = t[0] + " <span>" + t[1] + "</span>";
+        $("#intro p").textContent = t[2];
+        id("url").placeholder = t[4];
+        id("url").ariaLabel = t[4];
+        document
+          .querySelectorAll("label")
+          .forEach((a, i) => (a.textContent = t[6 + i]));
+        const set = (key, n, icon, down = false) => {
+          id(key).innerHTML =
+            (icon ? ico(icon) : "") +
+            (n ? "<span>" + n + "</span>" : "") +
+            (down ? ico("down") : "");
+          if (n) id(key).ariaLabel = n;
+        };
+        set("history", t[3], "history");
+        set("locale", l.toUpperCase(), "globe", true);
+        set("paste", t[5], "paste");
+        set("theme", "", dark ? "sun" : "moon");
+        id("theme").ariaLabel = t[19];
+        for (const key of ["source", "target"]) {
+          const x = state[key],
+            flag = {
+              fr: "🇫🇷",
+              en: "🇬🇧",
+              ru: "🇷🇺",
+              hy: "🇦🇲",
+              de: "🇩🇪",
+              es: "🇪🇸",
+              it: "🇮🇹",
+              pt: "🇵🇹",
+              ka: "🇬🇪",
+              zh: "🇨🇳",
+              ja: "🇯🇵",
+              ko: "🇰🇷",
+              ar: "🇸🇦",
+              pl: "🇵🇱",
+              nl: "🇳🇱",
+            }[x];
+          set(key, nameOf(x), flag ? "" : "globe", true);
+          if (flag)
+            id(key).insertAdjacentHTML(
+              "afterbegin",
+              '<span class="flag">' + flag + "</span>",
+            );
+        }
+        set("swap", "", "swap");
+        id("swap").disabled = state.source === "auto";
+        id("swap").ariaLabel = t[49];
+        ["desktop", "mobile"].forEach((k, i) => {
+          set(k, t[10 + i], k);
+          id(k).classList.toggle("active", !!i === state.mobile);
+        });
+        set("format", t[12 + fmt.indexOf(state.format)], "file", true);
+        set("submit", t[15], "spark");
+        set("privacy", t[16], "lock");
+        [
+          "cancel",
+          "original",
+          "translated",
+          "compare",
+          "download",
+          "share",
+          "copy",
+          "retry",
+          "change",
+          "new",
+        ].forEach((k, i) =>
+          set(k, t[23 + i], k === "download" ? "download" : ""),
+        );
+        id("html").title = t[51];
+        id("search").placeholder = t[18];
+        if (current) summary();
+      }
+      render();
+      media.onchange = render;
+      const dlg = $("dialog");
+      click("close", () => dlg.close());
+      function menu(title, items, choose, search = false) {
+        $("#list").replaceChildren();
+        $("dialog h2").textContent = title;
+        id("search").hidden = !search;
+        id("search").value = "";
+        for (const [key, value, selected] of items) {
+          const b = document.createElement("button");
+          b.textContent = value + (selected ? " ✓" : "");
+          b.onclick = () => {
+            dlg.close();
+            choose(key);
+          };
+          b.dataset.q = (value + " " + key).toLowerCase();
+          id("list").append(b);
+        }
+        dlg.showModal();
+        dlg.scrollTop = 0;
+      }
+      id("search").oninput = (e) => {
+        for (const b of id("list").children)
+          b.hidden = !b.dataset.q.includes(e.target.value.trim().toLowerCase());
+      };
+      function choose(k) {
+        return (v) => {
+          state[k] = v;
+          render();
+        };
+      }
+      click("theme", () =>
+        menu(
+          t[19],
+          themes.map((v, i) => [v, t[20 + i], v === state.theme]),
+          choose("theme"),
+        ),
+      );
+      click("locale", () =>
+        menu(
+          "Language",
+          Object.entries(loc).map(([v, n]) => [v, n, v === state.locale]),
+          choose("locale"),
+        ),
+      );
+      click("format", () =>
+        menu(
+          t[9],
+          fmt.map((v, i) => [v, t[12 + i], v === state.format]),
+          choose("format"),
+        ),
+      );
+      for (const k of ["source", "target"])
+        click(k, () =>
+          menu(
+            t[k === "source" ? 6 : 7],
+            (k === "source" ? ["auto", ...langs] : langs).map((v) => [
+              v,
+              nameOf(v),
+              state[k] === v,
+            ]),
+            choose(k),
+            true,
+          ),
+        );
+      click("swap", () => {
+        [state.source, state.target] = [state.target, state.source];
+        render();
+      });
+      click("desktop", () => choose("mobile")(false));
+      click("mobile", () => choose("mobile")(true));
+      click("paste", async () => {
+        try {
+          id("url").value = await navigator.clipboard.readText();
+        } catch {
+          id("error").textContent = t[37];
+        }
+        id("url").focus();
+      });
+      function screen(k) {
+        for (const s of ["form", "intro", "progress", "result", "privacy"])
+          id(s).hidden = !(
+            s === k ||
+            (k === "form" && ["intro", "privacy"].includes(s))
+          );
+        $("main").classList.toggle("wide", k === "result");
+        id("history").disabled = k === "progress";
+        window.scrollTo(0, 0);
+      }
+      async function db(action) {
+        return new Promise((resolve, reject) => {
+          const r = indexedDB.open("forma", 1);
+          r.onupgradeneeded = () =>
+            r.result.createObjectStore("history", { autoIncrement: true });
+          r.onerror = () => reject(r.error);
+          r.onsuccess = () => {
+            const tx = r.result.transaction("history", "readwrite"),
+              a = action(tx.objectStore("history"));
+            tx.oncomplete = () => {
+              resolve(a.result);
+              r.result.close();
+            };
+            tx.onabort = () => reject(tx.error);
+          };
+        });
+      }
+      click("history", async () => {
+        try {
+          const entries = (await db((s) => s.getAll())).reverse();
+          menu(
+            t[3],
+            entries.length
+              ? [
+                  ...entries.map((a, i) => [
+                    i,
+                    a.title +
+                      " · " +
+                      a.args.target.toUpperCase() +
+                      " · " +
+                      new Date(a.at).toLocaleDateString(),
+                  ]),
+                  [-1, t[35]],
+                ]
+              : [[-2, t[36]]],
+            (i) => {
+              if (i >= 0) show(entries[i]);
+              if (i === -1 && confirm(t[35] + "?")) db((s) => s.clear());
+            },
+          );
+        } catch {
+          alert(t[38]);
+        }
+      });
+      function summary() {
+        $("#result h2").textContent = current.title;
+        $("#result p").textContent = t[33] + " · " + current.total;
+        id("warning").textContent = current.skipped
+          ? t[34] + " · " + current.skipped
+          : "";
+        id("copy").hidden = !current.text;
+        id("html").hidden = !current.text;
+      }
+      function view(k, z = scale) {
+        mode = k;
+        scale = Math.max(25, Math.min(400, z));
+        id("zoom").textContent = scale + "%";
+        ["original", "translated", "compare"].forEach((v, i) => {
+          id(v).classList.toggle("active", v === mode);
+          if (i < 2) {
+            const el = id("viewer").children[i];
+            el.hidden = mode !== "compare" && mode !== v;
+            el.firstChild.style.width = scale + "%";
+          }
+        });
+      }
+      function show(data) {
+        current = data;
+        summary();
+        screen("result");
+        id("notice").textContent = "";
+        ["original", "translated"].forEach((v, i) => {
+          const d = id("viewer").children[i];
+          d.firstChild.src = "data:image/jpeg;base64," + data[v];
+          d.scrollTop = 0;
+        });
+        view("translated", 100);
+      }
+      for (const v of ["original", "translated", "compare"])
+        click(v, () => view(v));
+      click("zoom", () => view(mode, 100));
+      click("minus", () => view(mode, scale - 25));
+      click("plus", () => view(mode, scale + 25));
+      function file(html = false) {
+        const n =
+          (current.title || "page")
+            .replace(/[^\p{L}\p{N}-]+/gu, "_")
+            .slice(0, 90) +
+          "_" +
+          current.args.target.toUpperCase();
+        if (html) {
+          const p = document.createElement("pre");
+          p.style.whiteSpace = "pre-wrap";
+          p.textContent = current.text;
+          const img = document.createElement("img");
+          img.src = "data:image/jpeg;base64," + current.translated;
+          img.style.maxWidth = "100%";
+          return new File(
+            [
+              '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">',
+              img.outerHTML,
+              "<details><summary>",
+              t[25],
+              "</summary>",
+              p.outerHTML,
+              "</details>",
+            ],
+            n + ".html",
+            { type: "text/html" },
+          );
+        }
+        return new File(
+          [Uint8Array.from(atob(current.pdf), (c) => c.charCodeAt(0))],
+          n + ".pdf",
+          { type: "application/pdf" },
+        );
+      }
+      function save(f) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(f);
+        a.download = f.name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      click("download", () => save(file()));
+      click("html", () => save(file(true)));
+      id("share").hidden =
+        !navigator.canShare ||
+        !navigator.canShare({
+          files: [new File(["test"], "test.pdf", { type: "application/pdf" })],
+        });
+      click("share", async () => {
+        try {
+          await navigator.share({ files: [file()] });
+        } catch (e) {
+          if (e.name !== "AbortError") id("notice").textContent = t[38];
+        }
+      });
+      click("copy", async () => {
+        try {
+          await navigator.clipboard.writeText(current.text);
+          id("notice").textContent = t[39];
+        } catch {
+          id("notice").textContent = t[38];
+        }
+      });
+      function reset() {
+        const { url, ...prefs } = current.args;
+        Object.assign(state, prefs);
+        current = null;
+        id("url").value = url;
+        screen("form");
+        render();
+      }
+      click("retry", () => {
+        reset();
+        id("form").requestSubmit();
+      });
+      click("change", () => {
+        reset();
+        id("target").click();
+      });
+      click("new", () => {
+        id("localfile").value = "";
+        reset();
+        id("url").value = "";
+        id("url").focus();
+      });
+      id("url").addEventListener("input", () => (id("localfile").value = ""));
+      id("localfile").onchange = () => {
+        id("url").value = "";
+      };
+      id("form").onsubmit = async (e) => {
+        e.preventDefault();
+        id("error").textContent = "";
+        let url = id("localfile").files.length
+          ? new URL("test.html", location.href).href
+          : id("url").value.trim();
+        if (!url) url = new URL("test.html", location.href).href;
+        if (!url.includes("://")) url = "https://" + url;
+        try {
+          const u = new URL(url);
+          if (
+            !/^https?:$/.test(u.protocol) ||
+            !u.hostname.includes(".") ||
+            u.username ||
+            u.password ||
+            u.port
+          )
+            throw Error();
+        } catch {
+          id("error").textContent = t[52];
+          return;
+        }
+        const { source, target, mobile, format } = state,
+          args = { url, source, target, mobile, format };
+        const ac = new AbortController();
+        click("cancel", () => ac.abort());
+        screen("progress");
+        function update({ stage, done, total }) {
+          $("#progress h2").textContent =
+            t[40 + stage] +
+            (total && done != null ? " · " + done + " / " + total : "");
+          $("progress").max = 8;
+          $("progress").value =
+            stage + (total && done ? Math.min(done / total, 1) : 0);
+        }
+        update({ stage: 0 });
+        try {
+          const row = await translatePage(
+            args,
+            id("localfile").files[0],
+            update,
+            ac.signal,
+          );
+          if (id("localfile").files.length) args.url = "";
+          const data = { ...row, args, at: Date.now() };
+          show(data);
+          try {
+            await db((s) => {
+              const a = s.add(data),
+                keys = s.getAllKeys();
+              keys.onsuccess = () =>
+                keys.result.slice(0, -10).forEach((k) => s.delete(k));
+              return a;
+            });
+          } catch {
+            id("notice").textContent = t[50];
+          }
+        } catch (err) {
+          screen("form");
+          if (!ac.signal.aborted)
+            id("error").textContent =
+              err.constructor === Error ? err.message : t[38];
+        }
+      };
+    </script>
+  </body>
+</html>
