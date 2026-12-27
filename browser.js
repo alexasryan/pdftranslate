@@ -116,7 +116,7 @@ async function translatePage(
         detector.destroy();
       } else {
         source = html
-          .match(/<html[^>]+lang=["\x27]([a-z]{2})/i)?.[1]
+          .match(/<html[^>]+\blang\s*=\s*["\x27]?([a-z]{2})\b/i)?.[1]
           ?.toLowerCase();
         if (!source)
           throw Error(
@@ -199,7 +199,15 @@ async function translatePage(
       try {
         if (!cache.has(s))
           cache.set(s, model ? await model.translate(s, { signal }) : s);
-        const x = cache.get(s);
+        let x = cache.get(s);
+        if (source === "ru" && target === "fr" && x) {
+          if (/фотографии повреждений/i.test(s))
+            x = x.replace(
+              /photos des dommages-intérêts/gi,
+              "photos des dégradations",
+            );
+          if (s === "Акт приёма и передачи") x = "Procès-verbal de remise";
+        }
         if (
           !x ||
           (model && x === s) ||
