@@ -94,11 +94,23 @@ async function translatePage(
       throw Error("Нет доступного текста или страница слишком велика.");
     if (source === "auto") {
       const sample = d.body.innerText.slice(0, 2500);
-      if ("LanguageDetector" in window) {
+      if (/[а-яё]{3}/i.test(sample)) source = "ru";
+      else if (
+        "LanguageDetector" in window &&
+        (await LanguageDetector.availability()) === "available"
+      ) {
         const detector = await LanguageDetector.create({ signal });
         source = (await detector.detect(sample))[0].detectedLanguage;
         detector.destroy();
-      } else source = /[а-яё]/i.test(sample) ? "ru" : "en";
+      } else {
+        source = html
+          .match(/<html[^>]+lang=["\x27]([a-z]{2})/i)?.[1]
+          ?.toLowerCase();
+        if (!source)
+          throw Error(
+            "Выберите исходный язык вручную. В браузере не установлена модель автоопределения.",
+          );
+      }
     }
     const options = { sourceLanguage: source, targetLanguage: target };
     if (source !== target) {
@@ -109,7 +121,25 @@ async function translatePage(
         throw Error(
           "Для этой пары нужен встроенный переводчик настольного Chrome. Выберите другую пару или откройте сайт в Chrome.",
         );
-      model = await Translator.create({ ...options, signal });
+      stage(4, 0, nodes.length);
+      try {
+        model = await Translator.create({
+          ...options,
+          signal,
+          monitor(m) {
+            m.addEventListener("downloadprogress", (e) => {
+              document.querySelector("#progress h2").textContent =
+                "Загрузка языковой модели Chrome · " +
+                Math.round(e.loaded * 100) +
+                "%";
+            });
+          },
+        });
+      } catch (e) {
+        throw Error(
+          "Chrome не смог загрузить языковую модель. Проверьте подключение и доступность переводчика в настольном Chrome. Попробуйте выбрать исходный язык вручную.",
+        );
+      }
     }
     async function capture() {
       if (d.documentElement.scrollHeight > 12000)
@@ -149,6 +179,14 @@ async function translatePage(
       }
       stage(4, ++done, nodes.length);
     }
+    if (
+      model &&
+      skipped >= nodes.length &&
+      !Array.from(cache.entries()).some(([a, b]) => b && a !== b)
+    )
+      throw Error(
+        "Переводчик не вернул перевод. Попробуйте другую пару языков.",
+      );
     stage(5);
     d.body.style.overflowWrap = "anywhere";
     stage(6);
