@@ -1089,7 +1089,7 @@
             !u.hostname.includes(".") ||
             u.username ||
             u.password ||
-            u.port
+            (u.port && !id("localfile").files.length)
           )
             throw Error();
         } catch {
